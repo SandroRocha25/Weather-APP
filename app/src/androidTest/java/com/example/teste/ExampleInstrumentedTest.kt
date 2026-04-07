@@ -22,3 +22,4 @@ class ExampleInstrumentedTest {
         assertEquals("com.example.teste", appContext.packageName)
     }
 }
+/* teste */
