@@ -28,4 +28,12 @@ class Notifications(private val context: Context) {
         }
     }
 
+
+
+    // cancelar notificaçoes
+    fun cancelNotification() {
+        val notificationManager: NotificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.cancel(NOTIFICATION_ID)
+    }
 }
