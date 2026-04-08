@@ -12,11 +12,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.example.teste.notifications.Notifications
 import com.example.teste.ui.theme.TesteTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()  // isto é a splash screen
         super.onCreate(savedInstanceState)
+
+
+        val notifications = Notifications(this)
+        notifications.createNotificationChannel()
+        notifications.showNotification("Tempo em Porto", "18°C, céu limpo")
     }
 }
+
