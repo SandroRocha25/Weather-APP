@@ -19,8 +19,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()  // isto é a splash screen
         super.onCreate(savedInstanceState)
-
-
+        setContent {
+            AppNavigation()
+        }
         val notifications = Notifications(this)
         notifications.createNotificationChannel()
         notifications.showNotification("Tempo em Porto", "18°C, céu limpo")
