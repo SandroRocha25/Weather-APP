@@ -1,5 +1,6 @@
 package com.example.teste.interfaceui
 
+import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -7,15 +8,23 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.teste.preferences.AppPreferences
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(navController: NavController) {
-    var isDarkTheme by remember { mutableStateOf(false) }
-    var isCelsius by remember { mutableStateOf(true) }
-    var notificationTime by remember { mutableStateOf("08:00") }
+    val context = LocalContext.current
+    val prefs = AppPreferences(context)
+    val scope = rememberCoroutineScope()
+
+    val isDarkTheme by prefs.isDarkTheme.collectAsState(initial = false)
+    val temperatureUnit by prefs.temperatureUnit.collectAsState(initial = "C")
+    val itemsPerOrder by prefs.itemsPerOrder.collectAsState(initial = 5)
+    val notificationTime by prefs.notificationTime.collectAsState(initial = "08:00")
 
     Scaffold(
         topBar = {
@@ -37,6 +46,7 @@ fun SettingsScreen(navController: NavController) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
+            // Tema escuro
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -45,12 +55,15 @@ fun SettingsScreen(navController: NavController) {
                 Text(text = "Dark theme")
                 Switch(
                     checked = isDarkTheme,
-                    onCheckedChange = { isDarkTheme = it }
+                    onCheckedChange = {
+                        scope.launch { prefs.setDarkTheme(it) }
+                    }
                 )
             }
 
             HorizontalDivider()
 
+            // Unidade de temperatura
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -58,19 +71,46 @@ fun SettingsScreen(navController: NavController) {
             ) {
                 Text(text = "Temperature in °C")
                 Switch(
-                    checked = isCelsius,
-                    onCheckedChange = { isCelsius = it }
+                    checked = temperatureUnit == "C",
+                    onCheckedChange = {
+                        scope.launch {
+                            prefs.setTemperatureUnit(if (it) "C" else "F")
+                        }
+                    }
                 )
             }
 
             HorizontalDivider()
 
+            // Nº de itens por pedido
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Notificacion time")
+                Text(text = "Items per order: $itemsPerOrder")
+                Row {
+                    Button(onClick = {
+                        scope.launch {
+                            if (itemsPerOrder > 1) prefs.setItemsPerOrder(itemsPerOrder - 1)
+                        }
+                    }) { Text("-") }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(onClick = {
+                        scope.launch { prefs.setItemsPerOrder(itemsPerOrder + 1) }
+                    }) { Text("+") }
+                }
+            }
+
+            HorizontalDivider()
+
+            // Hora de notificação
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "Notification time")
                 Text(text = notificationTime)
             }
         }
