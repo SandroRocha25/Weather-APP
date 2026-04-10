@@ -52,7 +52,7 @@ fun SettingsScreen(navController: NavController) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Dark theme")
+                Text(text = "Tema escuro")
                 Switch(
                     checked = isDarkTheme,
                     onCheckedChange = {
@@ -69,7 +69,7 @@ fun SettingsScreen(navController: NavController) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Temperature in °C")
+                Text(text = "Temperatura em Cª")
                 Switch(
                     checked = temperatureUnit == "C",
                     onCheckedChange = {
@@ -88,7 +88,7 @@ fun SettingsScreen(navController: NavController) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Items per order: $itemsPerOrder")
+                Text(text = "Items por pesquisa: $itemsPerOrder")
                 Row {
                     Button(onClick = {
                         scope.launch {
@@ -110,7 +110,7 @@ fun SettingsScreen(navController: NavController) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Notification time")
+                Text(text = "Hora de notificação: $notificationTime ")
                 Text(text = notificationTime)
             }
         }
