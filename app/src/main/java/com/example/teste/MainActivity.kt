@@ -18,7 +18,7 @@ import com.example.teste.notifications.Notifications
 
 class MainActivity : ComponentActivity() {
 
-   // pedido de permissão para aparecer o pop-up
+    // pedido de permissão para aparecer o pop-up
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->

@@ -1,16 +1,14 @@
 package com.example.teste.dao
 
-import androidx.room3.Entity
-import androidx.room3.PrimaryKey
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
 @Entity(tableName = "cities")
 data class City(
-    @PrimaryKey
-    val id : Int = 0,
-    val name : String,
-    val country : String,
-    val latitude : Double,
-    val longitude : Double
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+    val name: String,
+    val country: String,
+    val latitude: Double,
+    val longitude: Double
 )
-
-

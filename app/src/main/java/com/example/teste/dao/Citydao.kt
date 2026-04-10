@@ -1,9 +1,10 @@
 package com.example.teste.dao
 
-import androidx.room3.Dao
-import androidx.room3.Delete
-import androidx.room3.Insert
-import androidx.room3.Query
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+
 
 
 @Dao
@@ -19,7 +20,4 @@ interface CityDao {
 
     @Query("SELECT * FROM cities WHERE id = :id")
     fun getById(id: Int): City
-
 }
-
-annotation class insert
