@@ -32,7 +32,6 @@ class Notifications(private val context: Context) {
         }
     }
 
-    //  Criar e mostrar notificação
     fun showNotification(title: String, message: String) {
         val mBuilder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
@@ -54,7 +53,6 @@ class Notifications(private val context: Context) {
         }
     }
 
-    // Slide 12 e 13
     fun cancelNotification() {
         val notificationManager: NotificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
