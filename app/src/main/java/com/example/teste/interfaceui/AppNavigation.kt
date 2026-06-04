@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.compose.material3.Text
 
 @Composable
 fun AppNavigation(navController: NavHostController) {
@@ -12,7 +11,6 @@ fun AppNavigation(navController: NavHostController) {
     NavHost(
         navController = navController,
         startDestination = "home"
-
     ) {
         composable("home") {
             HomeScreen(navController = navController)
@@ -21,16 +19,27 @@ fun AppNavigation(navController: NavHostController) {
             SettingsScreen(navController = navController)
         }
         composable("search") {
-            SearchScreen(navController = navController)
+            SearchScreen(
+                onLocationSelected = { localidade ->
+                    navController.navigate("detail/${localidade.latitude}/${localidade.longitude}/${localidade.nome}")
+                }
+            )
         }
         composable("favorites") {
             FavoriteScreen(navController = navController)
         }
+        // Rota de detalhe: recebe latitude, longitude e nome como strings
         composable("detail/{latitude}/{longitude}/{name}") { backStackEntry ->
-            val latitude = backStackEntry.arguments?.getString("latitude") ?: "0.0"
-            val longitude = backStackEntry.arguments?.getString("longitude") ?: "0.0"
+            val lat = backStackEntry.arguments?.getString("latitude")?.toDoubleOrNull() ?: 0.0
+            val lon = backStackEntry.arguments?.getString("longitude")?.toDoubleOrNull() ?: 0.0
             val name = backStackEntry.arguments?.getString("name") ?: ""
-            Text("Detalhe de $name")
+
+            DetailScreen(
+                navController = navController,
+                cityName = name,
+                lat = lat,
+                lon = lon
+            )
         }
     }
 }
