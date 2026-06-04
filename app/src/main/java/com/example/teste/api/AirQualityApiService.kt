@@ -1,15 +1,30 @@
 package com.example.teste.api
 
-// Representa a resposta completa da Air Quality API
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import retrofit2.http.Query
 
-data class AirQualityResponse(
-    val hourly: AirQualityHourly
-)
+interface AirQualityApiService {
 
-// Dados horários de qualidade do ar
-data class AirQualityHourly(
-    val time: List<String>,
-    val pm10: List<Double?>,
-    val pm2_5: List<Double?>,
-    val european_aqi: List<Int?>
-)
+    @GET("v1/air-quality")
+    suspend fun getAirQuality(
+        @Query("latitude") lat: Double,
+        @Query("longitude") lon: Double,
+        @Query("hourly") hourly: String = "pm10,pm2_5,european_aqi",
+        @Query("timezone") timezone: String = "auto",
+        @Query("forecast_days") forecastDays: Int = 1
+    ): AirQualityResponse
+
+    companion object {
+        private const val BASE_URL = "https://air-quality-api.open-meteo.com/"
+
+        val instance: AirQualityApiService by lazy {
+            Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .create(AirQualityApiService::class.java)
+        }
+    }
+}

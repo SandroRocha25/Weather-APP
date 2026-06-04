@@ -26,4 +26,13 @@ interface WeatherApiService {
         @Query("timezone") timezone: String = "auto",
         @Query("forecast_days") forecastDays: Int = 7
     ): ForecastResponse
+
+    @GET("v1/search")
+    suspend fun searchLocations(
+        @Query("name") name: String,
+        @Query("count") count: Int = 5,
+        @Query("language") language: String = "pt",
+        @Query("format") format: String = "json"
+    ): GeocodingResponse
+
 }

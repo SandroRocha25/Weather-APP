@@ -33,3 +33,16 @@ data class DailyData(
     val precipitation_sum: List<Double>,
     val windspeed_10m_max: List<Double>
 )
+
+data class GeocodingResponse(
+    val results: List<GeocodingResult>?
+)
+
+data class GeocodingResult(
+    val id: Int,
+    val name: String,
+    val country: String?,
+    val admin1: String?,
+    val latitude: Double,
+    val longitude: Double
+)

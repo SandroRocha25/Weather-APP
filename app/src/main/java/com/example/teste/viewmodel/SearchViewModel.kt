@@ -2,12 +2,12 @@ package com.example.teste.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.teste.api.RetrofitInstance
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
 
 data class Localidade(
     val id: Int,
@@ -16,40 +16,50 @@ data class Localidade(
     val latitude: Double,
     val longitude: Double
 )
-// amostra os estados - lista das ciadades ou o loading
+
 data class SearchUiState(
     val results: List<Localidade> = emptyList(),
     val isLoading: Boolean = false,
+    val error: String? = null
 )
 
-// os dados nao vao desaparecer quando o tele rodar
 class SearchViewModel : ViewModel() {
-    //é privado para ninguém fazer asneiras fora desta classe e alterar os dados
-    private val _uiState = MutableStateFlow(SearchUiState())
 
-    // uiState é o que o ecrã Compose vai ler apenas de leitura
+    private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
-    // Função para pesquisar que usa Coroutines para não bloquear a interface do utilizador
     fun searchLocalidade(query: String, limit: Int) {
-        if (query.isBlank()) return
+        if (query.isBlank()) {
+            _uiState.update { it.copy(results = emptyList()) }
+            return
+        }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            kotlinx.coroutines.delay(500)
-
-            val mockResults = List(limit) { i ->
-                Localidade(
-                    id = i,
-                    nome = "$query ${i + 1}",
-                    paisRegiao = "Região $i, Portugal",
-                    latitude = 41.366 + (i * 0.01),
-                    longitude = -8.199 - (i * 0.01)
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            try {
+                // Chama a Geocoding API real do Open-Meteo
+                val response = RetrofitInstance.api.searchLocations(
+                    name = query,
+                    count = limit
                 )
-            }
- // desliga a cena de loading e mete a lista das cidades no ecra
-            _uiState.update { it.copy(results = mockResults, isLoading = false) }
+                val localidades = response.results?.map { result ->
+                    Localidade(
+                        id = result.id,
+                        nome = result.name,
+                        paisRegiao = listOfNotNull(result.admin1, result.country).joinToString(", "),
+                        latitude = result.latitude,
+                        longitude = result.longitude
+                    )
+                } ?: emptyList()
 
+                _uiState.update {
+                    it.copy(results = localidades, isLoading = false)
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(error = "Erro na pesquisa: ${e.message}", isLoading = false)
+                }
+            }
         }
     }
 }
