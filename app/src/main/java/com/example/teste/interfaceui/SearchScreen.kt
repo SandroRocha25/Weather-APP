@@ -44,4 +44,37 @@ fun SearchScreen(
                 placeholder = { Text("Escreva o nome da cidade...") }
             )
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            if (uiState.isLoading) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            } else {
+                // Resultados em LazyColumn eficiente (Enunciado, pág. 7)
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(uiState.results) { localidade ->
+                        Row(modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(localidade.nome, style = MaterialTheme.typography.titleMedium)
+                                Text(localidade.paisRegiao, style = MaterialTheme.typography.bodySmall)
+                            }
+                            Row {
+                                IconButton(onClick = { /* Amanhã: Guardar na Room */ }) {
+                                    Icon(Icons.Default.FavoriteBorder, contentDescription = "Favorito")
+                                }
+                                Button(onClick = { onLocationSelected(localidade) }) {
+                                    Text("Ver")
+                                }
+                            }
+                        }
+                        HorizontalDivider()
+                    }
+                }
+            }
         }
+    }
+}

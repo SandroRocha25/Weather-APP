@@ -16,16 +16,21 @@ data class Localidade(
     val latitude: Double,
     val longitude: Double
 )
-
+// amostra os estados - lista das ciadades ou o loading
 data class SearchUiState(
     val results: List<Localidade> = emptyList(),
     val isLoading: Boolean = false,
 )
 
+// os dados nao vao desaparecer quando o tele rodar
 class SearchViewModel : ViewModel() {
+    //é privado para ninguém fazer asneiras fora desta classe e alterar os dados
     private val _uiState = MutableStateFlow(SearchUiState())
+
+    // uiState é o que o ecrã Compose vai ler apenas de leitura
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
+    // Função para pesquisar que usa Coroutines para não bloquear a interface do utilizador
     fun searchLocalidade(query: String, limit: Int) {
         if (query.isBlank()) return
 
@@ -42,7 +47,7 @@ class SearchViewModel : ViewModel() {
                     longitude = -8.199 - (i * 0.01)
                 )
             }
-
+ // desliga a cena de loading e mete a lista das cidades no ecra
             _uiState.update { it.copy(results = mockResults, isLoading = false) }
 
         }
