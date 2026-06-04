@@ -1,26 +1,34 @@
 package com.example.teste.interfaceui
 
+import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.teste.viewmodel.FavoritesViewModel
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoriteScreen(navController: NavHostController) {
-    val viewModel: FavoritesViewModel = viewModel()
 
+    val viewModel: FavoritesViewModel = viewModel()
     val cities by viewModel.cities.collectAsState()
+
+    // Precisamos do contexto para lançar o Intent de partilha
+    val context = LocalContext.current
 
     Scaffold(
         topBar = {
@@ -30,18 +38,19 @@ fun FavoriteScreen(navController: NavHostController) {
         }
     ) { padding ->
 
-        if (cities.isEmpty()){
+        if (cities.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
                 contentAlignment = Alignment.Center
-            ){
-                Text(text = "Ainda não tens favoritos",
-                fontSize=16.sp
+            ) {
+                Text(
+                    text = "Ainda não tens favoritos!\nPesquisa uma cidade e adiciona-a.",
+                    fontSize = 16.sp
                 )
             }
-        }else{
+        } else {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -55,7 +64,6 @@ fun FavoriteScreen(navController: NavHostController) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                // Navega para o detalhe passando as coordenadas
                                 navController.navigate("detail/${city.latitude}/${city.longitude}/${city.name}")
                             }
                     ) {
@@ -66,11 +74,11 @@ fun FavoriteScreen(navController: NavHostController) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = city.name,
                                     fontSize = 18.sp,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                    fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = city.country,
@@ -83,19 +91,48 @@ fun FavoriteScreen(navController: NavHostController) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            // Botão para remover dos favoritos
-                            IconButton(onClick = { viewModel.deleteCity(city) }) {
-                                Icon(
-                                    Icons.Default.Delete,
-                                    contentDescription = "Remover favorito",
-                                    tint = MaterialTheme.colorScheme.error
-                                )
+
+                            Row {
+                                IconButton(onClick = {
+                                    val shareText = """
+                                        🌤️ Previsão do tempo para ${city.name}, ${city.country}
+                                        📍 Coordenadas: ${city.latitude}, ${city.longitude}
+                                        
+                                        Consulta mais detalhes na app WeatherApp!
+                                    """.trimIndent()
+
+                                    // Intent.ACTION_SEND é o mecanismo nativo do Android para partilhar conteúdo com outras apps
+                                    val intent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, shareText)
+                                        putExtra(Intent.EXTRA_SUBJECT, "Tempo em ${city.name}")
+                                    }
+
+                                    // Abre o menu nativo do Android com todas as apps que conseguem receber texto
+                                    context.startActivity(
+                                        Intent.createChooser(intent, "Partilhar via")
+                                    )
+                                }) {
+                                    Icon(
+                                        Icons.Default.Share,
+                                        contentDescription = "Partilhar",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+
+                                // Botão de remover
+                                IconButton(onClick = { viewModel.deleteCity(city) }) {
+                                    Icon(
+                                        Icons.Default.Delete,
+                                        contentDescription = "Remover favorito",
+                                        tint = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
         }
-
     }
 }
