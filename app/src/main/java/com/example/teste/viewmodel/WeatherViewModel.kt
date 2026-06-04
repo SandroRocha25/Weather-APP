@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 
 data class WeatherUiState(
     val cidadeNome: String = "A carregar...",
+    val icone: String = "?",
     val temperatura : String = "--°C",
     val condicao: String = "Desconhecido"
 )

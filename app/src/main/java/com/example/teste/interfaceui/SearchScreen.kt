@@ -14,6 +14,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.teste.viewmodel.SearchViewModel
 import com.example.teste.viewmodel.Localidade
 
+
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
