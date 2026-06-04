@@ -10,14 +10,14 @@ import androidx.room.Query
 @Dao
 interface CityDao {
     @Insert
-    fun insert(city: City)
+    suspend fun insert(city: City)
 
     @Delete
-    fun delete(city: City)
+    suspend fun delete(city: City)
 
     @Query("SELECT * FROM cities")
-    fun getAll(): List<City>
+    suspend fun getAll(): List<City>
 
     @Query("SELECT * FROM cities WHERE id = :id")
-    fun getById(id: Int): City
+    suspend fun getById(id: Int): City
 }
