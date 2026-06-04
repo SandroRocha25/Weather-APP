@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.teste.notifications.WorkManagerScheduler
 import com.example.teste.preferences.AppPreferences
 import kotlinx.coroutines.launch
 
@@ -25,6 +26,54 @@ fun SettingsScreen(navController: NavController) {
     val temperatureUnit by prefs.temperatureUnit.collectAsState(initial = "C")
     val itemsPerOrder by prefs.itemsPerOrder.collectAsState(initial = 5)
     val notificationTime by prefs.notificationTime.collectAsState(initial = "08:00")
+
+    // Controla se o dialogo do TimePicker está aberto ou fechado
+    var showTimePicker by remember { mutableStateOf(false) }
+
+    // Estado do TimePicker com a hora atual das definições
+    val timePickerState = rememberTimePickerState(
+        initialHour = notificationTime.split(":")[0].toIntOrNull() ?: 8,
+        initialMinute = notificationTime.split(":")[1].toIntOrNull() ?: 0,
+        is24Hour = true
+    )
+
+    // Dialogo do TimePicker — só aparece quando showTimePicker = true
+    if (showTimePicker) {
+        AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            title = { Text("Escolhe a hora da notificação") },
+            text = {
+                TimePicker(state = timePickerState)
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    // Formata a hora no formato "HH:mm"
+                    val hour = timePickerState.hour.toString().padStart(2, '0')
+                    val minute = timePickerState.minute.toString().padStart(2, '0')
+                    val newTime = "$hour:$minute"
+
+                    scope.launch {
+                        // Guarda nas definições
+                        prefs.setNotificationTime(newTime)
+                        // Reagenda o WorkManager com a nova hora
+                        WorkManagerScheduler.scheduleDaily(
+                            context,
+                            timePickerState.hour,
+                            timePickerState.minute
+                        )
+                    }
+                    showTimePicker = false
+                }) {
+                    Text("Confirmar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -45,7 +94,6 @@ fun SettingsScreen(navController: NavController) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-
             // Tema escuro
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -104,14 +152,23 @@ fun SettingsScreen(navController: NavController) {
 
             HorizontalDivider()
 
-            // Hora de notificação
+            // Hora de notificação com botão para abrir TimePicker
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Hora de notificação")
-                Text(text = notificationTime)
+                Column {
+                    Text(text = "Hora da notificação")
+                    Text(
+                        text = notificationTime,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Button(onClick = { showTimePicker = true }) {
+                    Text("Alterar")
+                }
             }
         }
     }
