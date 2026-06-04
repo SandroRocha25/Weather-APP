@@ -5,29 +5,38 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.teste.dao.City
 import com.example.teste.dao.DataBase
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class FavoritesViewModel (application: Application) : AndroidViewModel(application) {
+class FavoritesViewModel(application: Application) : AndroidViewModel(application) {
+
     private val cityDao = DataBase.getDatabase(application).cityDao()
 
-    private val _cities= MutableStateFlow<List<City>>(emptyList())
+    private val _cities = MutableStateFlow<List<City>>(emptyList())
     val cities: StateFlow<List<City>> = _cities
 
-    init{
+    init {
         loadCities()
     }
 
+    // Dispatchers.IO significa "corre isto numa thread de background"
+    // é obrigatório para operações de base de dados
     fun loadCities() {
         viewModelScope.launch {
-            _cities.value = cityDao.getAll()
+            withContext(Dispatchers.IO) {
+                _cities.value = cityDao.getAll()
+            }
         }
     }
 
     fun deleteCity(city: City) {
         viewModelScope.launch {
-            cityDao.delete(city)
+            withContext(Dispatchers.IO) {
+                cityDao.delete(city)
+            }
             loadCities()
         }
     }
