@@ -32,6 +32,15 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun insertCity(city: City) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                cityDao.insertCity(city)
+            }
+            loadCities() // Atualiza a lista após inserir
+        }
+    }
+
     fun deleteCity(city: City) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {

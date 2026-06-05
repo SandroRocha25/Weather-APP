@@ -28,7 +28,8 @@ class SearchViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
-    fun searchLocalidade(query: String, limit: Int) {
+    //Parâmetro paisFiltro gere a filtragem por país e a pesquisa global
+    fun searchLocalidade(query: String, limit: Int, paisFiltro: String) {
         if (query.isBlank()) {
             _uiState.update { it.copy(results = emptyList()) }
             return
@@ -37,10 +38,11 @@ class SearchViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
-                // Chama a Geocoding API real do Open-Meteo
+                // Se for "Mundo Inteiro" (paisFiltro vazio), pede o limite exato.
+                // Se for um país específico, pede mais resultados (limit * 4) para garantir que sobram cidades após o filtro.
                 val response = GeocodingApiService.instance.searchLocations(
                     name = query,
-                    count = limit
+                    count = if (paisFiltro.isBlank()) limit else limit * 4
                 )
                 val localidades = response.results?.map { result ->
                     Localidade(
@@ -52,8 +54,24 @@ class SearchViewModel : ViewModel() {
                     )
                 } ?: emptyList()
 
+                // LOGICA MUNDO INTEIRO VS FILTRO POR PAÍS
+                val resultadosFinais = if (paisFiltro.isBlank()) {
+                    // SE FOR MUNDO INTEIRO: Não filtra por país, aceita todas as localidades do planeta devolvidas pela API
+                    localidades.take(limit)
+                } else {
+                    // SE FOR PORTUGAL / ESPANHA: Aplica o filtro correspondente
+                    localidades.filter {
+                        val textoPais = it.paisRegiao.lowercase()
+                        if (paisFiltro.lowercase() == "spain" || paisFiltro.lowercase() == "espanha") {
+                            textoPais.contains("spain") || textoPais.contains("espanha")
+                        } else {
+                            textoPais.contains(paisFiltro.lowercase())
+                        }
+                    }.take(limit)
+                }
+
                 _uiState.update {
-                    it.copy(results = localidades, isLoading = false)
+                    it.copy(results = resultadosFinais, isLoading = false)
                 }
             } catch (e: Exception) {
                 _uiState.update {
