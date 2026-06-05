@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class WeatherUiState(
-    val cidadeNome: String = "A carregar...",
+    val cidadeNome: String = "",
     val icone: String = "🌤️",
-    val temperatura: String = "--°C",
-    val condicao: String = "Desconhecido",
+    val temperatura: String = "",
+    val condicao: String = "",
     val isLoading: Boolean = false,
     val error: String? = null
 )
@@ -23,43 +23,54 @@ class WeatherViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(WeatherUiState())
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
-    // Carrega o tempo para Porto por defeito quando a app abre
-    init {
-        loadWeatherForLocation("Porto", 41.1496, -8.6109)
-    }
+    private var currentLat = 0.0
+    private var currentLon = 0.0
+    private var currentNome = ""
 
-    fun loadWeatherForLocation(nome: String, lat: Double, lon: Double) {
+    // Sem init — a HomeScreen controla quando carregar
+
+    fun loadWeatherForLocation(nome: String, lat: Double, lon: Double, temperatureUnit: String = "C") {
+        currentLat = lat
+        currentLon = lon
+        currentNome = nome
+
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
-                // Chama a Forecast API real
                 val response = RetrofitInstance.api.getWeather(lat, lon)
                 val weather = response.current_weather
-
-                // Converte o weathercode num ícone e descrição
                 val (icone, condicao) = weatherCodeToInfo(weather.weathercode)
+
+                val tempFormatada = if (temperatureUnit == "F") {
+                    val fahrenheit = (weather.temperature * 9 / 5) + 32
+                    "%.1f°F".format(fahrenheit)
+                } else {
+                    "${weather.temperature}°C"
+                }
 
                 _uiState.update {
                     it.copy(
                         cidadeNome = nome,
                         icone = icone,
-                        temperatura = "${weather.temperature}°C",
+                        temperatura = tempFormatada,
                         condicao = condicao,
                         isLoading = false
                     )
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(
-                        error = "Erro ao carregar tempo: ${e.message}",
-                        isLoading = false
-                    )
+                    it.copy(error = "Erro ao carregar tempo: ${e.message}", isLoading = false)
                 }
             }
         }
     }
 
-    // Converte o código meteorológico da API num ícone e texto legível
+    fun reloadWithUnit(temperatureUnit: String) {
+        if (currentNome.isNotEmpty()) {
+            loadWeatherForLocation(currentNome, currentLat, currentLon, temperatureUnit)
+        }
+    }
+
     private fun weatherCodeToInfo(code: Int): Pair<String, String> {
         return when (code) {
             0 -> Pair("☀️", "Céu limpo")
