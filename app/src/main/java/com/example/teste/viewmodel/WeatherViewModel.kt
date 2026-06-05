@@ -1,8 +1,10 @@
 package com.example.teste.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.teste.api.RetrofitInstance
+import com.example.teste.preferences.AppPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,16 +20,16 @@ data class WeatherUiState(
     val error: String? = null
 )
 
-class WeatherViewModel : ViewModel() {
+class WeatherViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(WeatherUiState())
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
+    private val prefs = AppPreferences(application)
+
     private var currentLat = 0.0
     private var currentLon = 0.0
     private var currentNome = ""
-
-    // Sem init — a HomeScreen controla quando carregar
 
     fun loadWeatherForLocation(nome: String, lat: Double, lon: Double, temperatureUnit: String = "C") {
         currentLat = lat
@@ -47,6 +49,9 @@ class WeatherViewModel : ViewModel() {
                 } else {
                     "${weather.temperature}°C"
                 }
+
+                // Guarda a última localização para usar na notificação
+                prefs.setLastLocation(lat, lon, nome)
 
                 _uiState.update {
                     it.copy(

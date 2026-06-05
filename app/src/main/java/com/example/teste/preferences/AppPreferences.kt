@@ -49,4 +49,27 @@ class AppPreferences(private val context: Context) {
     suspend fun setNotificationTime(value: String) {
         context.dataStore.edit { it[NOTIFICATION_TIME] = value }
     }
+
+    // Adiciona dentro do companion object
+    val LAST_LAT = stringPreferencesKey("last_lat")
+    val LAST_LON = stringPreferencesKey("last_lon")
+    val LAST_CITY = stringPreferencesKey("last_city")
+
+    // Adiciona fora do companion object
+    val lastLat: Flow<String> = context.dataStore.data
+        .map { it[LAST_LAT] ?: "0.0" }
+
+    val lastLon: Flow<String> = context.dataStore.data
+        .map { it[LAST_LON] ?: "0.0" }
+
+    val lastCity: Flow<String> = context.dataStore.data
+        .map { it[LAST_CITY] ?: "" }
+
+    suspend fun setLastLocation(lat: Double, lon: Double, city: String) {
+        context.dataStore.edit {
+            it[LAST_LAT] = lat.toString()
+            it[LAST_LON] = lon.toString()
+            it[LAST_CITY] = city
+        }
+    }
 }
