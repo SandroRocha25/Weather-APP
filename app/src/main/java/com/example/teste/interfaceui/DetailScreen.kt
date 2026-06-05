@@ -14,8 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.teste.preferences.AppPreferences
 import com.example.teste.viewmodel.DetailViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,6 +33,9 @@ fun DetailScreen(
     LaunchedEffect(lat, lon) {
         detailViewModel.loadData(lat, lon)
     }
+
+    val prefs = AppPreferences(LocalContext.current)
+    val temperatureUnit by prefs.temperatureUnit.collectAsState(initial = "C")
 
     val forecast by detailViewModel.forecast.collectAsState()
     val airQuality by detailViewModel.airQuality.collectAsState()
@@ -91,10 +96,11 @@ fun DetailScreen(
                                 val hourly = forecast!!.hourly
                                 items(minOf(24, hourly.time.size)) { i ->
                                     HourlyCard(
-                                        time = hourly.time[i].takeLast(5), // HH:mm
+                                        time = hourly.time[i].takeLast(5),
                                         temp = hourly.temperature_2m[i],
                                         precip = hourly.precipitation[i],
-                                        wind = hourly.windspeed_10m[i]
+                                        wind = hourly.windspeed_10m[i],
+                                        temperatureUnit = temperatureUnit
                                     )
                                 }
                             }
@@ -117,7 +123,8 @@ fun DetailScreen(
                                 tempMax = daily.temperature_2m_max[i],
                                 tempMin = daily.temperature_2m_min[i],
                                 precip = daily.precipitation_sum[i],
-                                wind = daily.windspeed_10m_max[i]
+                                wind = daily.windspeed_10m_max[i],
+                                temperatureUnit = temperatureUnit
                             )
                         }
 
@@ -148,9 +155,14 @@ fun DetailScreen(
     }
 }
 
-// Card horário
+// --- Card horário ---
 @Composable
-fun HourlyCard(time: String, temp: Double, precip: Double, wind: Double) {
+fun HourlyCard(time: String, temp: Double, precip: Double, wind: Double, temperatureUnit: String = "C") {
+    val tempFormatada = if (temperatureUnit == "F") {
+        "%.1f°F".format((temp * 9 / 5) + 32)
+    } else {
+        "${temp}°C"
+    }
     Card(modifier = Modifier.width(90.dp)) {
         Column(
             modifier = Modifier.padding(8.dp),
@@ -158,33 +170,47 @@ fun HourlyCard(time: String, temp: Double, precip: Double, wind: Double) {
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(text = time, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(text = "🌡 ${temp}°C", fontSize = 11.sp)
-            Text(text = "🌧 ${precip}mm", fontSize = 11.sp)
+            Text(text = "🌡️ $tempFormatada", fontSize = 11.sp)
+            Text(text = "🌧️ ${precip}mm", fontSize = 11.sp)
             Text(text = "💨 ${wind}km/h", fontSize = 11.sp)
         }
     }
 }
 
-// Card diário
+// --- Card diário ---
 @Composable
-fun DailyCard(date: String, tempMax: Double, tempMin: Double, precip: Double, wind: Double) {
+fun DailyCard(date: String, tempMax: Double, tempMin: Double, precip: Double, wind: Double, temperatureUnit: String = "C") {
+    val maxFormatada = if (temperatureUnit == "F") {
+        "%.1f°F".format((tempMax * 9 / 5) + 32)
+    } else {
+        "${tempMax}°C"
+    }
+    val minFormatada = if (temperatureUnit == "F") {
+        "%.1f°F".format((tempMin * 9 / 5) + 32)
+    } else {
+        "${tempMin}°C"
+    }
     Card(modifier = Modifier.fillMaxWidth()) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(text = date, fontWeight = FontWeight.Bold)
-            Text(text = "↑${tempMax}° ↓${tempMin}°")
-            Text(text = "🌧${precip}mm")
-            Text(text = "💨${wind}km/h")
+            Text(text = date, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "Max $maxFormatada Min $minFormatada", fontSize = 12.sp)
+                Text(text = "🌧️ ${precip}mm", fontSize = 12.sp)
+                Text(text = "💨 ${wind}km/h", fontSize = 12.sp)
+            }
         }
     }
 }
 
-// Card da qualidade do ar
+// --- Card qualidade do ar ---
 @Composable
 fun AirQualityCard(pm10: Double?, pm25: Double?, aqi: Int?) {
     Card(modifier = Modifier.fillMaxWidth()) {
