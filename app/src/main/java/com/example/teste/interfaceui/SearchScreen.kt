@@ -21,6 +21,9 @@ import com.example.teste.viewmodel.SearchViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.example.teste.preferences.AppPreferences
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,7 +49,8 @@ fun SearchScreen(
     }
 
     // Usa o nº de itens das definições
-    val limitFromSettings = 5
+    val prefs = AppPreferences(LocalContext.current)
+    val limitFromSettings by prefs.itemsPerOrder.collectAsState(initial = 5)
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Pesquisar Localidade") }) }

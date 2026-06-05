@@ -2,12 +2,12 @@ package com.example.teste.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.teste.api.RetrofitInstance
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.teste.api.GeocodingApiService
 
 data class Localidade(
     val id: Int,
@@ -38,7 +38,7 @@ class SearchViewModel : ViewModel() {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
                 // Chama a Geocoding API real do Open-Meteo
-                val response = RetrofitInstance.api.searchLocations(
+                val response = GeocodingApiService.instance.searchLocations(
                     name = query,
                     count = limit
                 )
