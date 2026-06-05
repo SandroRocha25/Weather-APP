@@ -1,23 +1,17 @@
 package com.example.teste.dao
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.Query
-
-
+import androidx.room.*
 
 @Dao
 interface CityDao {
-    @Insert
-    fun insert(city: City)
+
+    @Query("SELECT * FROM cities") // Garante que 'cities' é o nome da tua tabela na Room
+    fun getAll(): List<City>
+
+    //  Declara a função exatamente com o nome que o ViewModel está a chamar
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertCity(city: City)
 
     @Delete
     fun delete(city: City)
-
-    @Query("SELECT * FROM cities")
-    fun getAll(): List<City>
-
-    @Query("SELECT * FROM cities WHERE id = :id")
-    fun getById(id: Int): City
 }
