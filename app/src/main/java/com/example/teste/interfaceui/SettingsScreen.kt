@@ -26,51 +26,34 @@ fun SettingsScreen(navController: NavController) {
     val temperatureUnit by prefs.temperatureUnit.collectAsState(initial = "C")
     val itemsPerOrder by prefs.itemsPerOrder.collectAsState(initial = 5)
     val notificationTime by prefs.notificationTime.collectAsState(initial = "08:00")
+    val cacheTtlHours by prefs.cacheTtlHours.collectAsState(initial = 1)
 
-    // Controla se o dialogo do TimePicker está aberto ou fechado
     var showTimePicker by remember { mutableStateOf(false) }
 
-    // Estado do TimePicker com a hora atual das definições
     val timePickerState = rememberTimePickerState(
         initialHour = notificationTime.split(":")[0].toIntOrNull() ?: 8,
         initialMinute = notificationTime.split(":")[1].toIntOrNull() ?: 0,
         is24Hour = true
     )
 
-    // Dialogo do TimePicker — só aparece quando showTimePicker = true
     if (showTimePicker) {
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
             title = { Text("Escolhe a hora da notificação") },
-            text = {
-                TimePicker(state = timePickerState)
-            },
+            text = { TimePicker(state = timePickerState) },
             confirmButton = {
                 TextButton(onClick = {
-                    // Formata a hora no formato "HH:mm"
                     val hour = timePickerState.hour.toString().padStart(2, '0')
                     val minute = timePickerState.minute.toString().padStart(2, '0')
-                    val newTime = "$hour:$minute"
-
                     scope.launch {
-                        // Guarda nas definições
-                        prefs.setNotificationTime(newTime)
-                        // Reagenda o WorkManager com a nova hora
-                        WorkManagerScheduler.scheduleDaily(
-                            context,
-                            timePickerState.hour,
-                            timePickerState.minute
-                        )
+                        prefs.setNotificationTime("$hour:$minute")
+                        WorkManagerScheduler.scheduleDaily(context, timePickerState.hour, timePickerState.minute)
                     }
                     showTimePicker = false
-                }) {
-                    Text("Confirmar")
-                }
+                }) { Text("Confirmar") }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) {
-                    Text("Cancelar")
-                }
+                TextButton(onClick = { showTimePicker = false }) { Text("Cancelar") }
             }
         )
     }
@@ -100,13 +83,10 @@ fun SettingsScreen(navController: NavController) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Tema escuro")
-                Switch(
-                    checked = isDarkTheme,
-                    onCheckedChange = {
-                        scope.launch { prefs.setDarkTheme(it) }
-                    }
-                )
+                Text("Tema escuro")
+                Switch(checked = isDarkTheme, onCheckedChange = {
+                    scope.launch { prefs.setDarkTheme(it) }
+                })
             }
 
             HorizontalDivider()
@@ -117,57 +97,64 @@ fun SettingsScreen(navController: NavController) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Temperatura em Cº")
-                Switch(
-                    checked = temperatureUnit == "C",
-                    onCheckedChange = {
-                        scope.launch {
-                            prefs.setTemperatureUnit(if (it) "C" else "F")
-                        }
-                    }
-                )
+                Text("Temperatura em Cº")
+                Switch(checked = temperatureUnit == "C", onCheckedChange = {
+                    scope.launch { prefs.setTemperatureUnit(if (it) "C" else "F") }
+                })
             }
 
             HorizontalDivider()
 
-            // Nº de itens por pedido
+            // Nº de itens por pesquisa
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Itens por pesquisa: $itemsPerOrder")
+                Text("Itens por pesquisa: $itemsPerOrder")
                 Row {
-                    Button(onClick = {
-                        scope.launch {
-                            if (itemsPerOrder > 1) prefs.setItemsPerOrder(itemsPerOrder - 1)
-                        }
-                    }) { Text("-") }
+                    Button(onClick = { scope.launch { if (itemsPerOrder > 1) prefs.setItemsPerOrder(itemsPerOrder - 1) } }) { Text("-") }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Button(onClick = {
-                        scope.launch { prefs.setItemsPerOrder(itemsPerOrder + 1) }
-                    }) { Text("+") }
+                    Button(onClick = { scope.launch { prefs.setItemsPerOrder(itemsPerOrder + 1) } }) { Text("+") }
                 }
             }
 
             HorizontalDivider()
 
-            // Hora de notificação com botão para abrir TimePicker
+            // Hora de notificação
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text(text = "Hora da notificação")
+                    Text("Hora da notificação")
+                    Text(notificationTime, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Button(onClick = { showTimePicker = true }) { Text("Alterar") }
+            }
+
+            HorizontalDivider()
+
+            // Validade da cache
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text("Validade da cache")
                     Text(
-                        text = notificationTime,
+                        text = if (cacheTtlHours == 1) "1 hora" else "$cacheTtlHours horas",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Button(onClick = { showTimePicker = true }) {
-                    Text("Alterar")
+                Row {
+                    Button(onClick = { scope.launch { if (cacheTtlHours > 1) prefs.setCacheTtlHours(cacheTtlHours - 1) } }) { Text("-") }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(onClick = { scope.launch { if (cacheTtlHours < 24) prefs.setCacheTtlHours(cacheTtlHours + 1) } }) { Text("+") }
                 }
             }
         }

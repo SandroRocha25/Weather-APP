@@ -16,9 +16,12 @@ class AppPreferences(private val context: Context) {
         val TEMPERATURE_UNIT = stringPreferencesKey("temperature_unit") // "C" ou "F"
         val ITEMS_PER_ORDER = intPreferencesKey("items_per_order")
         val NOTIFICATION_TIME = stringPreferencesKey("notification_time") // ex: "08:00"
+        val CACHE_TTL_HOURS = intPreferencesKey("cache_ttl_hours")       // horas de validade da cache
+        val LAST_LAT = stringPreferencesKey("last_lat")
+        val LAST_LON = stringPreferencesKey("last_lon")
+        val LAST_CITY = stringPreferencesKey("last_city")
     }
 
-    // Tema escuro
     val isDarkTheme: Flow<Boolean> = context.dataStore.data
         .map { it[DARK_THEME] ?: false }
 
@@ -26,7 +29,6 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { it[DARK_THEME] = value }
     }
 
-    // Unidade de temperatura
     val temperatureUnit: Flow<String> = context.dataStore.data
         .map { it[TEMPERATURE_UNIT] ?: "C" }
 
@@ -34,7 +36,6 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { it[TEMPERATURE_UNIT] = value }
     }
 
-    // Nº de itens por pedido
     val itemsPerOrder: Flow<Int> = context.dataStore.data
         .map { it[ITEMS_PER_ORDER] ?: 5 }
 
@@ -42,7 +43,6 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { it[ITEMS_PER_ORDER] = value }
     }
 
-    // Hora de notificação
     val notificationTime: Flow<String> = context.dataStore.data
         .map { it[NOTIFICATION_TIME] ?: "08:00" }
 
@@ -50,12 +50,14 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { it[NOTIFICATION_TIME] = value }
     }
 
-    // Adiciona dentro do companion object
-    val LAST_LAT = stringPreferencesKey("last_lat")
-    val LAST_LON = stringPreferencesKey("last_lon")
-    val LAST_CITY = stringPreferencesKey("last_city")
+    // Cache TTL — default 1 hora
+    val cacheTtlHours: Flow<Int> = context.dataStore.data
+        .map { it[CACHE_TTL_HOURS] ?: 1 }
 
-    // Adiciona fora do companion object
+    suspend fun setCacheTtlHours(value: Int) {
+        context.dataStore.edit { it[CACHE_TTL_HOURS] = value }
+    }
+
     val lastLat: Flow<String> = context.dataStore.data
         .map { it[LAST_LAT] ?: "0.0" }
 
