@@ -1,6 +1,6 @@
 package com.example.teste.api
 
-// --- Resposta para getWeather (tempo atual) ---
+//Resposta para getWeather (tempo atual) ---
 
 data class WeatherResponse(
     val current_weather: CurrentWeather

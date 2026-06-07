@@ -38,7 +38,6 @@ fun SearchScreen(
         }
     }
 
-    // INICIALIZAÇÃO IGUAL À TUA FAVORITESCREEN: Evita incompatibilidades e erros de factory
     val favoritesViewModel: FavoritesViewModel = viewModel()
     val favoritedCities by favoritesViewModel.cities.collectAsState()
 
@@ -63,7 +62,7 @@ fun SearchScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // PONTO 6: Filtros por país com FilterChip
+            // Filtros por país com FilterChip
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -104,7 +103,7 @@ fun SearchScreen(
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(uiState.results) { localidade ->
 
-                        // PONTO 7: Compara pelo ID vindo da API para ver se já está na Room
+                        // Compara pelo ID vindo da API para ver se já está na Room
                         val cidadeFavoritaExistente = favoritedCities.find { it.id == localidade.id }
                         val isFavorited = cidadeFavoritaExistente != null
 
@@ -121,7 +120,7 @@ fun SearchScreen(
                             }
 
                             Row {
-                                // PONTO 7: Adiciona ou desfavorita (apaga)
+                                // Adiciona ou desfavorita (apaga)
                                 IconButton(onClick = {
                                     if (isFavorited) {
                                         favoritesViewModel.deleteCity(cidadeFavoritaExistente!!)
