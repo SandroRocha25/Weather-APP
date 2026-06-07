@@ -28,7 +28,9 @@ fun AppNavigation(navController: NavHostController) {
         composable("favorites") {
             FavoriteScreen(navController = navController)
         }
-        // Rota de detalhe: recebe latitude, longitude e nome como strings
+        composable("achievements") {
+            AchievementsScreen(navController = navController)
+        }
         composable("detail/{latitude}/{longitude}/{name}") { backStackEntry ->
             val lat = backStackEntry.arguments?.getString("latitude")?.toDoubleOrNull() ?: 0.0
             val lon = backStackEntry.arguments?.getString("longitude")?.toDoubleOrNull() ?: 0.0

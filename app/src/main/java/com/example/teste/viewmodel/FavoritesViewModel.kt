@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 class FavoritesViewModel(application: Application) : AndroidViewModel(application) {
 
     private val cityDao = DataBase.getDatabase(application).cityDao()
+    private val achievementViewModel = AchievementViewModel(application)
 
     private val _cities = MutableStateFlow<List<City>>(emptyList())
     val cities: StateFlow<List<City>> = _cities
@@ -22,8 +23,6 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
         loadCities()
     }
 
-    // Dispatchers.IO significa "corre isto numa thread de background"
-    // é obrigatório para operações de base de dados
     fun loadCities() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
@@ -37,7 +36,8 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
             withContext(Dispatchers.IO) {
                 cityDao.insertCity(city)
             }
-            loadCities() // Atualiza a lista após inserir
+            achievementViewModel.onFavoriteAdded() // regista para achievements
+            loadCities()
         }
     }
 

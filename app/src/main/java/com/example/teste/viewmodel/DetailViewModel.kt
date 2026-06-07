@@ -24,6 +24,7 @@ class DetailViewModel(application: Application) : AndroidViewModel(application) 
     private val db = DataBase.getDatabase(application)
     private val prefs = AppPreferences(application)
     private val gson = Gson()
+    private val achievementViewModel = AchievementViewModel(application)
 
     private val _forecast = MutableStateFlow<ForecastResponse?>(null)
     val forecast: StateFlow<ForecastResponse?> = _forecast
@@ -46,14 +47,15 @@ class DetailViewModel(application: Application) : AndroidViewModel(application) 
             val ttlHours = prefs.cacheTtlHours.first()
             val cutoff = System.currentTimeMillis() - ttlHours * 3_600_000L
 
+            // Regista a visita ao detalhe para os achievements
+            achievementViewModel.onDetailViewed()
+
             // --- FORECAST ---
-            // withContext(Dispatchers.IO) garante que o Room não corre na main thread
             val cachedForecast = withContext(Dispatchers.IO) {
                 db.cachedForecastDao().getByLocation(locationKey)
             }
 
             if (cachedForecast != null && cachedForecast.timestamp > cutoff) {
-                // Cache válida: usa sem ir à rede
                 _forecast.value = gson.fromJson(cachedForecast.jsonData, ForecastResponse::class.java)
             } else {
                 try {
@@ -66,7 +68,6 @@ class DetailViewModel(application: Application) : AndroidViewModel(application) 
                         db.cachedForecastDao().deleteExpired(cutoff)
                     }
                 } catch (e: Exception) {
-                    // Sem rede: usa cache expirada como fallback se existir
                     if (cachedForecast != null) {
                         _forecast.value = gson.fromJson(cachedForecast.jsonData, ForecastResponse::class.java)
                     } else {

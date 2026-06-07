@@ -157,6 +157,16 @@ fun SettingsScreen(navController: NavController) {
                     Button(onClick = { scope.launch { if (cacheTtlHours < 24) prefs.setCacheTtlHours(cacheTtlHours + 1) } }) { Text("+") }
                 }
             }
+
+            HorizontalDivider()
+
+            // Achievements
+            Button(
+                onClick = { navController.navigate("achievements") },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Ver Achievements")
+            }
         }
     }
 }
