@@ -16,6 +16,8 @@ import com.example.teste.viewmodel.SearchViewModel
 import com.example.teste.viewmodel.Localidade
 import com.example.teste.viewmodel.FavoritesViewModel
 import com.example.teste.dao.City
+import com.example.teste.preferences.AppPreferences
+import androidx.compose.ui.platform.LocalContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,7 +29,14 @@ fun SearchScreen(
     var paisFiltro by remember { mutableStateOf("") }
 
     val uiState by searchViewModel.uiState.collectAsState()
-    val limitFromSettings = 5
+    val prefs = AppPreferences(LocalContext.current)
+    val limitFromSettings by prefs.itemsPerOrder.collectAsState(initial = 5)
+
+    LaunchedEffect(limitFromSettings) {
+        if (query.isNotBlank()) {
+            searchViewModel.searchLocalidade(query, limitFromSettings, paisFiltro)
+        }
+    }
 
     // INICIALIZAÇÃO IGUAL À TUA FAVORITESCREEN: Evita incompatibilidades e erros de factory
     val favoritesViewModel: FavoritesViewModel = viewModel()
